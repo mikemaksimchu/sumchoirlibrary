@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sparta UMC Choir Library</title>
+    <style>
+        :root {
+            --umc-red: #E4002B;
+            --sum-blue: #00274C;
+            --black: #231F20;
+            --light-gray: #F4F4F4;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray);
+            color: var(--black);
+        }
+
+        header {
+            background-color: var(--white);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--sum-blue);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+       .logo-container img {
+            max-width: 400px;
+            height: auto;
+        }
+
+        h1 {
+            color: var(--sum-blue);
+            margin-top: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+       .search-section {
+            background-color: var(--sum-blue);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+       .search-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            outline: none;
+        }
+
+       .search-hint {
+            margin-top: 10px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+       .results-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: var(--sum-blue);
+            color: var(--white);
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        th.call-num { width: 80px; }
+        th.title { width: 250px; }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.95em;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+       .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin: 2px;
+            font-weight: bold;
+        }
+
+       .tag-nl { background-color: var(--umc-red); color: white; }
+       .tag-season { background-color: #e0e0e0; color: var(--sum-blue); }
+        
+       .no-results {
+            text-align: center;
+            padding: 50px;
+            font-style: italic;
+            color: #666;
+        }
+
+       .bible-ref {
+            font-weight: 600;
+            color: var(--umc-red);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <img src="logo.png" alt="SUM Church - Sparta United Methodist Church">
+    </div>
+    <h1>Choir Library Search</h1>
+</header>
+
+<div class="search-section">
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search by Title, Composer, Bible Verse (e.g., Isaiah 40), Theme, or NL code..." onkeyup="filterLibrary()">
+        <div class="search-hint">
+            Search Call #, Title, Composer, Bible Reference, Theme/Topic, or Narrative Lectionary Week (e.g., NL101)
+        </div>
+    </div>
+</div>
+
+<div class="results-container">
+    <table id="libraryTable">
+        <thead>
+            <tr>
+                <th class="call-num">Call #</th>
+                <th class="title">Title</th>
+                <th>Composer</th>
+                <th>Bible Reference</th>
+                <th>NL Weeks</th>
+                <th>Themes / Topics</th>
+            </tr>
+        </thead>
+        <tbody id="libraryBody">
+            </tbody>
+    </table>
+    <div id="noResults" class="no-results" style="display: none;">
+        No music found matching your search criteria.
+    </div>
+</div>
+
+<script>
+    // Embedded JSON data from your processed catalog
+    const libraryData =;
+
+    function filterLibrary() {
+        const input = document.getElementById("searchInput").value.toUpperCase();
+        const body = document.getElementById("libraryBody");
+        const noResults = document.getElementById("noResults");
+        body.innerHTML = "";
+        
+        const filtered = libraryData.filter(item => {
+            return item.id.includes(input) ||
+                   item.title.toUpperCase().includes(input) ||
+                   item.author.toUpperCase().includes(input) ||
+                   item.bible.toUpperCase().includes(input) ||
+                   item.nl.toUpperCase().includes(input) ||
+                   item.themes.toUpperCase().includes(input);
+        });
+
+        if (filtered.length === 0) {
+            noResults.style.display = "block";
+        } else {
+            noResults.style.display = "none";
+            filtered.forEach(item => {
+                const row = `<tr>
+                    <td><strong>${item.id}</strong></td>
+                    <td>${item.title} <br><small class="tag-season tag">${item.season}</small></td>
+                    <td>${item.author}</td>
+                    <td class="bible-ref">${item.bible}</td>
+                    <td>${item.nl? item.nl.split(' | ').map(n => `<span class="tag tag-nl">${n}</span>`).join('') : ''}</td>
+                    <td>${item.themes}</td>
+                </tr>`;
+                body.innerHTML += row;
+            });
+        }
+    }
+
+    // Initial Load
+    window.onload = filterLibrary;
+</script>
+
+</body>
+</html>
